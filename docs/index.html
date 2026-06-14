@@ -1,0 +1,1047 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="できたよ！">
+<meta name="theme-color" content="#ff7eb6">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon-180.png">
+<link rel="icon" type="image/png" href="icons/icon-192.png">
+<title>できたよ！</title>
+<style>
+  :root{
+    --bg1:#fff4d6; --bg2:#ffd9e8; --bg3:#d6f0ff;
+    --ink:#4a3b2a; --pink:#ff7eb6; --blue:#5bc8ff; --green:#4cd97b;
+    --yellow:#ffd23f; --card:#ffffff;
+  }
+  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
+  html,body{margin:0;height:100%;}
+  body{
+    font-family:-apple-system,"Hiragino Maru Gothic ProN","ヒラギノ丸ゴ ProN",sans-serif;
+    color:var(--ink);
+    background:linear-gradient(160deg,var(--bg1),var(--bg2) 55%,var(--bg3));
+    background-attachment:fixed;
+    -webkit-user-select:none; user-select:none;
+    overflow-x:hidden;
+    padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+  }
+  .screen{display:none; padding:16px; min-height:100vh; animation:pop .25s ease;}
+  .screen.active{display:block;}
+  @keyframes pop{from{opacity:0;transform:scale(.97);}to{opacity:1;transform:scale(1);}}
+
+  /* ===== ホーム ===== */
+  .title{text-align:center;font-size:clamp(34px,11vw,56px);font-weight:900;margin:18px 0 4px;
+    color:#fff;text-shadow:0 4px 0 #ffb3d1,0 8px 12px rgba(0,0,0,.12);letter-spacing:2px;}
+  .subtitle{text-align:center;font-size:16px;color:#a07d63;margin-bottom:22px;}
+  .menu{display:flex;flex-direction:column;gap:18px;max-width:520px;margin:0 auto;}
+  .menu button{
+    border:none;border-radius:28px;padding:26px;font-size:30px;font-weight:900;color:#fff;
+    display:flex;align-items:center;gap:18px;cursor:pointer;
+    box-shadow:0 8px 0 rgba(0,0,0,.12),0 12px 22px rgba(0,0,0,.10);
+    transition:transform .08s;
+  }
+  .menu button:active{transform:translateY(4px);box-shadow:0 4px 0 rgba(0,0,0,.12);}
+  .menu .em{font-size:46px;}
+  .m-shitaku{background:linear-gradient(135deg,#ff9ec4,#ff6fa5);}
+  .m-timer{background:linear-gradient(135deg,#7ed0ff,#3ab0ff);}
+  .m-stamp{background:linear-gradient(135deg,#ffd86b,#ffb13f);}
+  .m-gacha{background:linear-gradient(135deg,#c08bff,#9b5bff);}
+
+  /* 戻るボタン */
+  .back{position:fixed;top:calc(env(safe-area-inset-top) + 10px);left:12px;z-index:30;
+    width:54px;height:54px;border-radius:50%;border:none;background:#fff;color:var(--ink);
+    font-size:26px;font-weight:900;box-shadow:0 4px 10px rgba(0,0,0,.15);cursor:pointer;}
+  .head{text-align:center;font-size:28px;font-weight:900;margin:6px 0 14px;padding-top:6px;}
+
+  /* ===== おしたく ===== */
+  .period-tabs{display:flex;gap:10px;justify-content:center;margin-bottom:16px;}
+  .period-tabs button{border:none;border-radius:20px;padding:12px 22px;font-size:20px;font-weight:900;
+    background:#ffffffaa;color:#b58c6f;cursor:pointer;}
+  .period-tabs button.on{background:var(--yellow);color:#7a5a1a;box-shadow:0 4px 0 #e0a90f;}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:14px;max-width:620px;margin:0 auto;}
+  .card{position:relative;background:var(--card);border-radius:26px;padding:18px 10px 14px;text-align:center;
+    cursor:pointer;box-shadow:0 6px 0 rgba(0,0,0,.08);transition:transform .1s;}
+  .card:active{transform:scale(.95);}
+  .card .em{font-size:56px;display:block;line-height:1;}
+  .card .lb{font-size:18px;font-weight:800;margin-top:8px;}
+  .card .check{position:absolute;top:-10px;right:-8px;width:46px;height:46px;border-radius:50%;
+    background:var(--green);color:#fff;font-size:28px;font-weight:900;display:none;
+    align-items:center;justify-content:center;box-shadow:0 4px 8px rgba(0,0,0,.2);}
+  .card.done{background:#e9fff0;}
+  .card.done .check{display:flex;animation:bounce .4s;}
+  .card.done .em{filter:saturate(1.2);}
+  @keyframes bounce{0%{transform:scale(0)}60%{transform:scale(1.3)}100%{transform:scale(1)}}
+  .progress{max-width:620px;margin:18px auto 0;text-align:center;font-size:22px;font-weight:900;color:#a07d63;}
+
+  /* ===== タイマー ===== */
+  .timer-wrap{display:flex;flex-direction:column;align-items:center;gap:18px;margin-top:10px;}
+  .ring{transform:rotate(-90deg);}
+  .ring-bg{fill:none;stroke:#ffffffaa;stroke-width:22;}
+  .ring-fg{fill:none;stroke:var(--blue);stroke-width:22;stroke-linecap:round;transition:stroke-dashoffset 1s linear;}
+  .clock{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;}
+  .clock .face{font-size:30px;}
+  .clock .num{font-size:54px;font-weight:900;}
+  .ring-box{position:relative;width:260px;height:260px;}
+  .presets{display:flex;gap:12px;flex-wrap:wrap;justify-content:center;}
+  .presets button{border:none;border-radius:18px;padding:14px 18px;font-size:22px;font-weight:900;
+    background:#fff;color:var(--ink);box-shadow:0 4px 0 rgba(0,0,0,.1);cursor:pointer;}
+  .presets button.on{background:var(--blue);color:#fff;box-shadow:0 4px 0 #2c93cf;}
+  .timer-ctrl{display:flex;gap:14px;}
+  .timer-ctrl button{border:none;border-radius:22px;padding:16px 34px;font-size:24px;font-weight:900;color:#fff;cursor:pointer;box-shadow:0 5px 0 rgba(0,0,0,.15);}
+  .btn-go{background:var(--green);}
+  .btn-stop{background:#ff8a8a;}
+
+  /* ===== スタンプ ===== */
+  .streak{text-align:center;font-size:24px;font-weight:900;color:#e08a2a;margin-bottom:14px;}
+  .cal{max-width:480px;margin:0 auto;background:#fff;border-radius:24px;padding:14px;box-shadow:0 6px 0 rgba(0,0,0,.06);}
+  .cal-head{text-align:center;font-size:22px;font-weight:900;margin-bottom:10px;}
+  .cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;}
+  .cal-grid .dow{text-align:center;font-size:13px;color:#b58c6f;padding:4px 0;}
+  .cell{aspect-ratio:1;display:flex;align-items:center;justify-content:center;font-size:16px;
+    border-radius:12px;position:relative;color:#bcae9d;}
+  .cell.today{outline:3px solid var(--yellow);}
+  .cell .stamp{position:absolute;font-size:26px;}
+
+  /* ===== お祝い ===== */
+  #celebrate{position:fixed;inset:0;z-index:50;display:none;align-items:center;justify-content:center;
+    flex-direction:column;background:rgba(255,247,200,.9);}
+  #celebrate.show{display:flex;animation:pop .3s;}
+  #celebrate .big{font-size:120px;animation:spin 1.2s ease;}
+  #celebrate .txt{font-size:42px;font-weight:900;color:var(--pink);text-shadow:0 3px 0 #fff;margin-top:6px;}
+  #celebrate .sub{font-size:20px;color:#a07d63;margin-top:10px;}
+  @keyframes spin{0%{transform:scale(0) rotate(-30deg)}70%{transform:scale(1.25) rotate(8deg)}100%{transform:scale(1) rotate(0)}}
+  .confetti{position:fixed;top:-20px;font-size:24px;z-index:49;pointer-events:none;animation:fall linear forwards;}
+  @keyframes fall{to{transform:translateY(110vh) rotate(540deg);opacity:.9;}}
+
+  /* ===== ガチャ ===== */
+  .gacha-wrap{display:flex;flex-direction:column;align-items:center;gap:16px;max-width:520px;margin:0 auto;}
+  .coins{font-size:24px;font-weight:900;color:#e0892a;background:#fff;border-radius:20px;padding:8px 22px;box-shadow:0 4px 0 rgba(0,0,0,.08);transition:background .2s;}
+  .machine{position:relative;width:220px;height:280px;background:linear-gradient(160deg,#c08bff,#9b5bff);border-radius:30px;box-shadow:0 10px 0 rgba(0,0,0,.12);display:flex;flex-direction:column;align-items:center;padding-top:16px;}
+  .dome{width:172px;height:150px;border-radius:50% 50% 42% 42%;background:rgba(255,255,255,.55);display:flex;flex-wrap:wrap;align-content:center;justify-content:center;gap:1px;overflow:hidden;border:4px solid #fff;}
+  .dome span{font-size:30px;line-height:1;}
+  .slot{margin-top:auto;width:92px;height:58px;background:#fff;border-radius:12px;margin-bottom:20px;display:flex;align-items:center;justify-content:center;font-size:30px;box-shadow:inset 0 3px 6px rgba(0,0,0,.15);}
+  .knob{position:absolute;bottom:16px;right:22px;width:42px;height:42px;border-radius:50%;background:var(--yellow);box-shadow:0 4px 0 #e0a90f;}
+  .machine.spinning .slot{animation:shake .25s infinite;}
+  .machine.spinning .knob{animation:turn .5s linear infinite;}
+  @keyframes shake{0%,100%{transform:translateX(-3px) rotate(-3deg)}50%{transform:translateX(3px) rotate(3deg)}}
+  @keyframes turn{to{transform:rotate(360deg)}}
+  .spin-btn{border:none;border-radius:24px;padding:18px 48px;font-size:28px;font-weight:900;color:#fff;background:var(--green);box-shadow:0 6px 0 rgba(0,0,0,.15);cursor:pointer;}
+  .spin-btn:active{transform:translateY(4px);box-shadow:0 2px 0 rgba(0,0,0,.15);}
+  .spin-btn:disabled{background:#ccc;box-shadow:0 6px 0 #aaa;}
+  .gacha-note{font-size:15px;color:#a07d63;text-align:center;}
+  #gachaReveal{position:fixed;inset:0;z-index:55;display:none;align-items:center;justify-content:center;flex-direction:column;background:rgba(245,236,255,.95);}
+  #gachaReveal.show{display:flex;}
+  #gachaReveal .rbig{font-size:130px;animation:capdrop .7s ease;}
+  @keyframes capdrop{0%{transform:translateY(-220px) scale(.4);opacity:0}55%{transform:translateY(18px) scale(1.25)}100%{transform:translateY(0) scale(1)}}
+  #gachaReveal .rname{font-size:38px;font-weight:900;color:var(--pink);margin-top:8px;text-shadow:0 3px 0 #fff;text-align:center;padding:0 16px;}
+  #gachaReveal .rnew{font-size:22px;font-weight:900;color:#fff;background:#ff5a5a;border-radius:14px;padding:5px 18px;margin-top:12px;display:none;}
+  #gachaReveal .rnew.show2{display:block;animation:bounce .5s;}
+  #gachaReveal .rsub{font-size:18px;color:#a07d63;margin-top:20px;}
+  .zukan{max-width:520px;margin:26px auto 0;}
+  .zukan h3{text-align:center;font-size:19px;color:#a07d63;margin-bottom:10px;}
+  .zukan-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(64px,1fr));gap:8px;}
+  .zcell{aspect-ratio:1;background:#fff;border-radius:16px;display:flex;align-items:center;justify-content:center;font-size:32px;box-shadow:0 3px 0 rgba(0,0,0,.06);}
+  .zcell.locked{color:#dcd3c6;background:#f3eee6;}
+  .zcell .zimg{width:100%;height:100%;object-fit:cover;border-radius:16px;}
+  .zukan-empty{text-align:center;color:#a07d63;font-size:16px;line-height:1.6;background:#fff;border-radius:18px;padding:18px;box-shadow:0 3px 0 rgba(0,0,0,.06);}
+  .make-link{border:none;border-radius:20px;padding:14px 24px;font-size:20px;font-weight:900;color:#fff;background:linear-gradient(135deg,#c08bff,#9b5bff);box-shadow:0 5px 0 rgba(0,0,0,.12);cursor:pointer;margin-top:4px;}
+  #gachaReveal .rimg{width:220px;height:220px;object-fit:cover;border-radius:28px;border:6px solid #fff;box-shadow:0 8px 20px rgba(0,0,0,.2);animation:capdrop .7s ease;display:none;}
+  #gachaReveal .rimg.show{display:block;}
+
+  /* ===== モンスターづくり ===== */
+  .make-wrap{display:flex;flex-direction:column;align-items:center;gap:14px;max-width:520px;margin:0 auto;}
+  .make-intro{text-align:center;font-size:18px;color:#7a5a3a;line-height:1.6;}
+  .photo-btn{border:none;border-radius:24px;padding:18px 36px;font-size:24px;font-weight:900;color:#fff;background:linear-gradient(135deg,#ff9ec4,#ff6fa5);box-shadow:0 6px 0 rgba(0,0,0,.15);cursor:pointer;}
+  .photo-btn:active{transform:translateY(4px);box-shadow:0 2px 0 rgba(0,0,0,.15);}
+  #makeStage{display:flex;flex-direction:column;align-items:center;gap:12px;margin-top:6px;}
+  #monCanvas{width:260px;height:260px;border-radius:28px;border:6px solid #fff;box-shadow:0 8px 18px rgba(0,0,0,.18);background:#eee;}
+  .mon-name{font-size:22px;font-weight:900;text-align:center;border:3px solid #ffd23f;border-radius:14px;padding:8px 14px;width:240px;color:var(--ink);}
+  .make-ctrl{display:flex;gap:12px;flex-wrap:wrap;justify-content:center;}
+  .btn-reroll{border:none;border-radius:20px;padding:14px 22px;font-size:20px;font-weight:900;color:#fff;background:var(--blue);box-shadow:0 5px 0 #2c93cf;cursor:pointer;}
+  .btn-savemon{border:none;border-radius:20px;padding:14px 22px;font-size:20px;font-weight:900;color:#fff;background:var(--green);box-shadow:0 5px 0 #2fae5a;cursor:pointer;}
+  .mon-list{max-width:520px;margin:26px auto 0;}
+  .mon-list h3{text-align:center;font-size:19px;color:#a07d63;margin-bottom:10px;}
+  .mon-list-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:10px;}
+  .mon-item{position:relative;background:#fff;border-radius:16px;padding:6px;box-shadow:0 3px 0 rgba(0,0,0,.06);text-align:center;}
+  .mon-item img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:12px;}
+  .mon-item .mn{font-size:12px;font-weight:800;margin-top:3px;color:#7a5a3a;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .mon-item .mdel{position:absolute;top:-8px;right:-8px;width:30px;height:30px;border-radius:50%;border:none;background:#ffd0d0;color:#c00;font-size:16px;font-weight:900;cursor:pointer;box-shadow:0 2px 5px rgba(0,0,0,.2);}
+
+  /* ===== 親設定 ===== */
+  .gear{position:fixed;top:calc(env(safe-area-inset-top) + 12px);right:12px;z-index:30;
+    width:48px;height:48px;border-radius:50%;border:none;background:#ffffffcc;font-size:24px;cursor:pointer;
+    box-shadow:0 3px 8px rgba(0,0,0,.12);}
+  #parent{position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.45);display:none;align-items:center;justify-content:center;padding:16px;}
+  #parent.show{display:flex;}
+  .panel{background:#fff;border-radius:22px;padding:20px;max-width:460px;width:100%;max-height:86vh;overflow:auto;}
+  .panel h2{margin:0 0 4px;font-size:22px;}
+  .panel .hint{font-size:13px;color:#999;margin-bottom:14px;}
+  .edit-row{display:flex;align-items:center;gap:8px;margin-bottom:8px;}
+  .edit-row input{flex:1;font-size:18px;padding:8px;border:2px solid #eee;border-radius:10px;}
+  .edit-row input.emo{width:60px;flex:none;text-align:center;}
+  .edit-row .del{border:none;background:#ffd0d0;color:#c00;border-radius:10px;width:38px;height:38px;font-size:18px;font-weight:900;cursor:pointer;}
+  .panel .add{width:100%;border:2px dashed #ccc;background:#fafafa;border-radius:12px;padding:12px;font-size:16px;font-weight:800;color:#888;cursor:pointer;margin-top:6px;}
+  .panel .close{width:100%;border:none;background:var(--green);color:#fff;border-radius:14px;padding:14px;font-size:20px;font-weight:900;margin-top:14px;cursor:pointer;}
+  .panel .seg{display:flex;gap:8px;margin:12px 0;}
+  .panel .seg button{flex:1;border:none;border-radius:12px;padding:10px;font-size:16px;font-weight:800;background:#eee;cursor:pointer;}
+  .panel .seg button.on{background:var(--yellow);}
+  .panel h2{font-size:18px;}
+  .bk-row{display:flex;gap:10px;}
+  .bk-btn{flex:1;border:none;border-radius:12px;padding:12px;font-size:16px;font-weight:800;background:var(--blue);color:#fff;cursor:pointer;}
+  /* 更新バナー */
+  #updateBar{position:fixed;left:0;right:0;bottom:0;z-index:80;background:#333;color:#fff;display:none;
+    align-items:center;justify-content:center;gap:12px;padding:12px;font-size:15px;}
+  #updateBar.show{display:flex;}
+  #updateBar button{border:none;border-radius:10px;padding:8px 16px;font-size:15px;font-weight:800;background:var(--green);color:#fff;cursor:pointer;}
+</style>
+</head>
+<body>
+
+<!-- ホーム -->
+<section id="home" class="screen active">
+  <button class="gear" onclick="openParent()">⚙️</button>
+  <div class="title">できたよ！</div>
+  <div class="subtitle">きょうも いっしょに がんばろう</div>
+  <div class="menu">
+    <button class="m-shitaku" onclick="go('shitaku')"><span class="em">🌟</span>おしたく</button>
+    <button class="m-timer" onclick="go('timer')"><span class="em">⏰</span>タイマー</button>
+    <button class="m-gacha" onclick="go('gacha')"><span class="em">🎁</span>ガチャ</button>
+    <button class="m-stamp" onclick="go('stamp')"><span class="em">🏅</span>スタンプ</button>
+  </div>
+</section>
+
+<!-- おしたく -->
+<section id="shitaku" class="screen">
+  <button class="back" onclick="go('home')">‹</button>
+  <div class="head">おしたく</div>
+  <div class="period-tabs">
+    <button id="tab-morning" class="on" onclick="setPeriod('morning')">🌅 あさ</button>
+    <button id="tab-night" onclick="setPeriod('night')">🌙 よる</button>
+  </div>
+  <div id="cards" class="grid"></div>
+  <div id="progress" class="progress"></div>
+</section>
+
+<!-- タイマー -->
+<section id="timer" class="screen">
+  <button class="back" onclick="go('home')">‹</button>
+  <div class="head">タイマー</div>
+  <div class="timer-wrap">
+    <div class="ring-box">
+      <svg class="ring" width="260" height="260" viewBox="0 0 260 260">
+        <circle class="ring-bg" cx="130" cy="130" r="110"></circle>
+        <circle id="ringFg" class="ring-fg" cx="130" cy="130" r="110"></circle>
+      </svg>
+      <div class="clock"><div class="face" id="tFace">⏰</div><div class="num" id="tNum">3:00</div></div>
+    </div>
+    <div class="presets" id="presets"></div>
+    <div class="timer-ctrl">
+      <button class="btn-go" id="goBtn" onclick="toggleTimer()">▶ スタート</button>
+    </div>
+  </div>
+</section>
+
+<!-- スタンプ -->
+<section id="stamp" class="screen">
+  <button class="back" onclick="go('home')">‹</button>
+  <div class="head">がんばりスタンプ</div>
+  <div class="streak" id="streak"></div>
+  <div class="cal">
+    <div class="cal-head" id="calHead"></div>
+    <div class="cal-grid" id="calGrid"></div>
+  </div>
+</section>
+
+<!-- ガチャ -->
+<section id="gacha" class="screen">
+  <button class="back" onclick="go('home')">‹</button>
+  <div class="head">ガチャ</div>
+  <div class="gacha-wrap">
+    <div class="coins" id="coinDisp">🪙 0こ</div>
+    <div class="machine" id="machine">
+      <div class="dome" id="dome"></div>
+      <div class="slot">🎁</div>
+      <div class="knob"></div>
+    </div>
+    <button class="spin-btn" id="spinBtn" onclick="spinGacha()">まわす！</button>
+    <div class="gacha-note">おしたくを ぜんぶ できると<br>コインが もらえるよ 🪙</div>
+    <button class="make-link" onclick="go('make')">👾 モンスターを つくる</button>
+  </div>
+  <div class="zukan">
+    <h3>モンスター ずかん 📖</h3>
+    <div class="zukan-empty" id="zukanEmpty">おうちのひとと<br>へんがおモンスターを つくろう！ 📷</div>
+    <div class="zukan-grid" id="zukanGrid"></div>
+  </div>
+</section>
+
+<!-- モンスターづくり -->
+<section id="make" class="screen">
+  <button class="back" onclick="go('gacha')">‹</button>
+  <div class="head">モンスターを つくる</div>
+  <input type="file" id="photoInput" accept="image/*" style="display:none">
+  <div class="make-wrap">
+    <div class="make-intro">へんなかおの しゃしんで<br>ヘンテコ モンスターが できるよ！ 👾</div>
+    <button class="photo-btn" onclick="document.getElementById('photoInput').click()">📷 しゃしんを えらぶ</button>
+    <div id="makeStage" style="display:none">
+      <canvas id="monCanvas" width="300" height="300"></canvas>
+      <input id="monName" class="mon-name" maxlength="12" placeholder="なまえ">
+      <div class="make-ctrl">
+        <button class="btn-reroll" onclick="rollMonster()">🎲 べつのモンスター</button>
+        <button class="btn-savemon" onclick="saveMonster()">✅ ガチャにいれる</button>
+      </div>
+    </div>
+  </div>
+  <div class="mon-list">
+    <h3>つくった モンスター 👾</h3>
+    <div id="monListGrid" class="mon-list-grid"></div>
+  </div>
+</section>
+
+<!-- ガチャ結果 -->
+<div id="gachaReveal" onclick="this.classList.remove('show')">
+  <img class="rimg" id="rImg" alt="">
+  <div class="rbig" id="rBig">🎉</div>
+  <div class="rname" id="rName"></div>
+  <div class="rnew" id="rNew">✨ あたらしい！ ✨</div>
+  <div class="rsub">タップで とじる</div>
+</div>
+
+<!-- お祝い -->
+<div id="celebrate">
+  <div class="big" id="celebBig">🎉</div>
+  <div class="txt" id="celebTxt">できたね！</div>
+  <div class="sub" id="celebCoin"></div>
+  <div class="sub">タップで とじる</div>
+</div>
+
+<!-- 親設定 -->
+<div id="parent">
+  <div class="panel">
+    <h2>おうちの人せってい 🔧</h2>
+    <div class="hint">おしたくの こうもくを ついか・へんしゅうできます</div>
+    <div class="seg">
+      <button id="pseg-morning" class="on" onclick="parentPeriod('morning')">🌅 あさ</button>
+      <button id="pseg-night" onclick="parentPeriod('night')">🌙 よる</button>
+    </div>
+    <div id="editList"></div>
+    <button class="add" onclick="addItem()">＋ こうもくを ふやす</button>
+
+    <h2 style="margin-top:20px;">バックアップ 💾</h2>
+    <div class="hint">スタンプや 作ったモンスターを ファイルに 書き出し／読み込みできます。<br>機種変更や データが消えたときの ために ときどき 保存してね。</div>
+    <input type="file" id="importInput" accept="application/json,.json" style="display:none">
+    <div class="bk-row">
+      <button class="bk-btn" onclick="exportData()">⬇️ 書き出す</button>
+      <button class="bk-btn" onclick="document.getElementById('importInput').click()">⬆️ 読み込む</button>
+    </div>
+
+    <h2 style="margin-top:20px;">プライバシー 🔒</h2>
+    <div class="hint">
+      ・写真や記録は <b>この端末の中だけ</b>に保存され、どこにも送信されません。<br>
+      ・広告・アクセス解析・外部サービスは使っていません。<br>
+      ・「書き出す」で作るバックアップファイルには <b>写真が含まれます</b>。<br>
+      ・ブラウザのデータ削除・端末の紛失・機種変更で <b>消えることがあります</b>。大切な図鑑は ときどき書き出してね。
+    </div>
+
+    <button class="close" onclick="closeParent()">とじる</button>
+  </div>
+</div>
+
+<!-- 更新バナー -->
+<div id="updateBar">あたらしい版があります <button onclick="applyUpdate()">こうしんする</button></div>
+
+<script>
+/* ========== データ ========== */
+const DEFAULTS = {
+  morning:[
+    {em:"👕",lb:"きがえ"},{em:"🦷",lb:"はみがき"},{em:"🍳",lb:"ごはん"},
+    {em:"🚽",lb:"トイレ"},{em:"👟",lb:"くつした"},{em:"🎒",lb:"じゅんび"}
+  ],
+  night:[
+    {em:"🛁",lb:"おふろ"},{em:"🦷",lb:"はみがき"},{em:"👚",lb:"パジャマ"},
+    {em:"🧸",lb:"おかたづけ"},{em:"📖",lb:"えほん"},{em:"🚽",lb:"トイレ"}
+  ]
+};
+const LS=window.localStorage;
+function load(key,def){try{const v=LS.getItem(key);return v?JSON.parse(v):def;}catch(e){return def;}}
+function save(key,val){try{LS.setItem(key,JSON.stringify(val));return true;}catch(e){return false;}}
+function getCoins(){const c=load("dekita_coins",0);return (typeof c==="number"&&isFinite(c)&&c>0)?Math.floor(c):0;}
+function getZukan(){const z=load("dekita_zukan",[]);return Array.isArray(z)?z:[];}
+const MAX_MONSTERS=30;
+
+/* ===== モンスター保存: IndexedDBに写真Blob + 表示用メモリキャッシュ ===== */
+let MONS=[];          // [{id,name,url}] url=表示用ObjectURL
+let DB=null;
+let monstersReady=null;   // initMonsters() のPromise（保存/書き出し前に待つ）
+function openDB(){
+  return new Promise((res)=>{
+    try{
+      const r=indexedDB.open("dekita",1);
+      r.onupgradeneeded=()=>{const db=r.result;if(!db.objectStoreNames.contains("monsters"))db.createObjectStore("monsters",{keyPath:"id"});};
+      r.onsuccess=()=>res(r.result);
+      r.onerror=()=>res(null);
+    }catch(e){res(null);}
+  });
+}
+function idbAll(){
+  // 成功: 配列 / 取得不能: null（空配列と区別してデータ消失を防ぐ）
+  return new Promise((res)=>{
+    if(!DB)return res(null);
+    try{
+      const st=DB.transaction("monsters","readonly").objectStore("monsters");
+      if(st.getAll){const rq=st.getAll();rq.onsuccess=()=>res(rq.result||[]);rq.onerror=()=>res(null);}
+      else{const out=[];const cq=st.openCursor();
+        cq.onsuccess=(ev)=>{const cur=ev.target.result;if(cur){out.push(cur.value);cur.continue();}else res(out);};
+        cq.onerror=()=>res(null);}
+    }catch(e){res(null);}
+  });
+}
+function idbPut(rec){
+  return new Promise((res)=>{
+    if(!DB)return res(false);
+    try{const tx=DB.transaction("monsters","readwrite");tx.objectStore("monsters").put(rec);
+      tx.oncomplete=()=>res(true);tx.onerror=()=>res(false);tx.onabort=()=>res(false);}catch(e){res(false);}
+  });
+}
+function idbDel(id){
+  return new Promise((res)=>{
+    if(!DB)return res(false);
+    try{const tx=DB.transaction("monsters","readwrite");tx.objectStore("monsters").delete(id);
+      tx.oncomplete=()=>res(true);tx.onerror=()=>res(false);}catch(e){res(false);}
+  });
+}
+function getMonsters(){return MONS;}      // 表示は同期キャッシュを使う
+function dataURLtoBlob(d){
+  try{const c=d.split(",");const mime=(c[0].match(/data:(.*?);/)||[])[1]||"image/jpeg";
+    const bin=atob(c[1]);const u=new Uint8Array(bin.length);
+    for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);
+    return new Blob([u],{type:mime});}catch(e){return null;}
+}
+function blobToDataURL(blob){
+  return new Promise((res)=>{const fr=new FileReader();fr.onload=()=>res(fr.result);fr.onerror=()=>res(null);fr.readAsDataURL(blob);});
+}
+async function migrateFromLocalStorage(){
+  if(!DB)return;                       // DBが開けない時は旧データを残す
+  let old=null;try{old=JSON.parse(LS.getItem("dekita_monsters"));}catch(e){}
+  if(!Array.isArray(old)||!old.length){LS.removeItem("dekita_monsters");return;}
+  let allOk=true;
+  for(const m of old){
+    if(m&&typeof m.id==="string"&&typeof m.img==="string"&&m.img.indexOf("data:image/")===0){
+      const blob=dataURLtoBlob(m.img);
+      if(!blob){allOk=false;continue;}
+      if(!(await idbPut({id:m.id,name:(m.name||"モンスター").slice(0,12),blob:blob})))allOk=false;
+    }
+  }
+  if(allOk)LS.removeItem("dekita_monsters");   // 全部移せた時だけ消す
+}
+function rebuildMonsCache(recs){
+  MONS.forEach(m=>{try{URL.revokeObjectURL(m.url);}catch(e){}});
+  MONS=(recs||[]).filter(r=>r&&r.id&&r.blob).slice(0,MAX_MONSTERS)
+    .map(r=>({id:r.id,name:r.name||"モンスター",url:URL.createObjectURL(r.blob)}));
+}
+async function initMonsters(){
+  DB=await openDB();
+  await migrateFromLocalStorage();
+  const recs=await idbAll();
+  rebuildMonsCache(recs||[]);          // null（取得不能）なら空表示にとどめる
+  const g=document.getElementById("gacha"),mk=document.getElementById("make");
+  if(g&&g.classList.contains("active"))renderGacha();
+  if(mk&&mk.classList.contains("active"))renderMonList();
+}
+function todayKey(){const d=new Date();return d.getFullYear()+"-"+(d.getMonth()+1)+"-"+d.getDate();}
+
+let items=load("dekita_items",DEFAULTS);
+if(!items||typeof items!=="object")items=JSON.parse(JSON.stringify(DEFAULTS));
+["morning","night"].forEach(p=>{if(!Array.isArray(items[p]))items[p]=DEFAULTS[p].slice();});
+let period="morning";
+
+/* おしたくの「できた」状態は 日付ごと に保存（日が変わるとリセット） */
+function doneState(){
+  const all=load("dekita_done",{});
+  const k=todayKey();
+  if(!all[k]) all[k]={morning:[],night:[]};
+  if(!all[k][period]) all[k][period]=[];
+  return {all,k};
+}
+
+/* ========== 画面きりかえ ========== */
+function go(id){
+  document.querySelectorAll(".screen").forEach(s=>s.classList.remove("active"));
+  document.getElementById(id).classList.add("active");
+  window.scrollTo(0,0);
+  if(id==="shitaku") renderCards();
+  if(id==="timer") renderTimer();
+  if(id==="gacha") renderGacha();
+  if(id==="make") renderMake();
+  if(id==="stamp") renderStamp();
+  beep(660,0.05);
+}
+
+/* ========== おしたく ========== */
+function setPeriod(p){
+  period=p;
+  document.getElementById("tab-morning").classList.toggle("on",p==="morning");
+  document.getElementById("tab-night").classList.toggle("on",p==="night");
+  renderCards();
+}
+function renderCards(){
+  const wrap=document.getElementById("cards");
+  const {all,k}=doneState();
+  const list=items[period];
+  // 範囲外インデックス（項目削除の名残など）を掃除して整合を保つ
+  const done=all[k][period].filter(x=>x<list.length);
+  if(done.length!==all[k][period].length){all[k][period]=done;save("dekita_done",all);}
+  wrap.innerHTML="";
+  list.forEach((it,i)=>{
+    const c=document.createElement("div");
+    c.className="card"+(done.includes(i)?" done":"");
+    const em=document.createElement("span");em.className="em";em.textContent=it.em;
+    const lb=document.createElement("span");lb.className="lb";lb.textContent=it.lb;
+    const ck=document.createElement("span");ck.className="check";ck.textContent="✓";
+    c.append(em,lb,ck);
+    c.onclick=()=>toggleCard(i);
+    wrap.appendChild(c);
+  });
+  updateProgress();
+}
+function toggleCard(i){
+  const {all,k}=doneState();
+  const done=all[k][period];
+  const idx=done.indexOf(i);
+  if(idx>=0){done.splice(idx,1);}
+  else{done.push(i);beep(880,0.08);say(pick(["いいね","じょうず","やったね"]));}
+  save("dekita_done",all);
+  renderCards();
+  if(done.length===items[period].length && items[period].length>0){
+    recordStamp();
+    const newCoin=awardCoin();
+    celebrate(newCoin);
+  }
+}
+function updateProgress(){
+  const {all,k}=doneState();
+  const d=all[k][period].length, t=items[period].length;
+  const stars="⭐".repeat(d)+"☆".repeat(Math.max(0,t-d));
+  document.getElementById("progress").textContent=`${d} / ${t}  ${stars}`;
+}
+
+/* ========== お祝い ========== */
+function celebrate(newCoin){
+  const c=document.getElementById("celebrate");
+  document.getElementById("celebBig").textContent=pick(["🎉","🌈","🏆","✨","🎊"]);
+  document.getElementById("celebTxt").textContent=period==="morning"?"おしたく できたね！":"おやすみ じゅんび できたね！";
+  document.getElementById("celebCoin").textContent=newCoin?"🪙 ガチャコインを ゲット！":"";
+  c.classList.add("show");
+  confettiBurst();
+  fanfare();
+  say("ぜんぶ できたね！すごい！"+(newCoin?"ガチャコインを ゲットしたよ！":""));
+}
+document.getElementById("celebrate").onclick=function(){this.classList.remove("show");};
+function confettiBurst(){
+  const ems=["🎉","⭐","🌟","💖","🎊","🍭","🌈"];
+  for(let i=0;i<28;i++){
+    const s=document.createElement("div");
+    s.className="confetti";s.textContent=ems[i%ems.length];
+    s.style.left=Math.random()*100+"vw";
+    s.style.animationDuration=(1.5+Math.random()*1.5)+"s";
+    s.style.fontSize=(20+Math.random()*24)+"px";
+    document.body.appendChild(s);
+    setTimeout(()=>s.remove(),3200);
+  }
+}
+
+/* ========== 音・声 ========== */
+let actx=null;
+function ac(){if(!actx){try{actx=new (window.AudioContext||window.webkitAudioContext)();}catch(e){}}if(actx&&actx.state==="suspended"){actx.resume();}return actx;}
+function beep(freq,dur){
+  const a=ac();if(!a)return;
+  const o=a.createOscillator(),g=a.createGain();
+  o.type="sine";o.frequency.value=freq;o.connect(g);g.connect(a.destination);
+  g.gain.setValueAtTime(0.18,a.currentTime);
+  g.gain.exponentialRampToValueAtTime(0.001,a.currentTime+dur+0.02);
+  o.start();o.stop(a.currentTime+dur+0.03);
+}
+function fanfare(){const n=[523,659,784,1046];n.forEach((f,i)=>setTimeout(()=>beep(f,0.18),i*140));}
+function say(text){
+  try{
+    if(!("speechSynthesis" in window))return;
+    const u=new SpeechSynthesisUtterance(text);
+    u.lang="ja-JP";u.rate=1.0;u.pitch=1.3;
+    speechSynthesis.cancel();speechSynthesis.speak(u);
+  }catch(e){}
+}
+function pick(a){return a[Math.floor(Math.random()*a.length)];}
+
+/* ========== タイマー ========== */
+const PRESETS=[1,3,5,10];
+let tTotal=180,tLeft=180,tRunning=false,tInt=null;
+const R=110,CIRC=2*Math.PI*R;
+function renderTimer(){
+  const p=document.getElementById("presets");
+  p.innerHTML="";
+  PRESETS.forEach(m=>{
+    const b=document.createElement("button");
+    b.textContent=m+"ぷん";
+    b.className=(m*60===tTotal?"on":"");
+    b.onclick=()=>{if(tRunning)return;tTotal=tLeft=m*60;renderTimer();};
+    p.appendChild(b);
+  });
+  const fg=document.getElementById("ringFg");
+  fg.style.strokeDasharray=CIRC;
+  fg.style.strokeDashoffset=CIRC*(1-tLeft/tTotal);
+  document.getElementById("tNum").textContent=fmt(tLeft);
+}
+function fmt(s){const m=Math.floor(s/60),x=s%60;return m+":"+String(x).padStart(2,"0");}
+function toggleTimer(){
+  ac();
+  if(tRunning){stopTimer();return;}
+  if(tLeft<=0)tLeft=tTotal;
+  tRunning=true;
+  document.getElementById("goBtn").textContent="⏸ とめる";
+  document.getElementById("goBtn").className="btn-stop";
+  document.getElementById("tFace").textContent="⏳";
+  tInt=setInterval(()=>{
+    tLeft--;
+    if(tLeft<=10&&tLeft>0)beep(700,0.05);
+    if(tLeft<=0){finishTimer();return;}
+    renderTimer();
+  },1000);
+}
+function stopTimer(){
+  tRunning=false;clearInterval(tInt);
+  document.getElementById("goBtn").textContent="▶ スタート";
+  document.getElementById("goBtn").className="btn-go";
+  document.getElementById("tFace").textContent="⏰";
+}
+function finishTimer(){
+  clearInterval(tInt);tRunning=false;tLeft=0;renderTimer();
+  document.getElementById("goBtn").textContent="▶ もういちど";
+  document.getElementById("goBtn").className="btn-go";
+  document.getElementById("tFace").textContent="🔔";
+  fanfare();say("じかんだよ！おしまい！");
+  const c=document.getElementById("celebrate");
+  document.getElementById("celebBig").textContent="🔔";
+  document.getElementById("celebTxt").textContent="じかんだよ！";
+  c.classList.add("show");confettiBurst();
+}
+
+/* ========== スタンプ ========== */
+function recordStamp(){
+  const st=load("dekita_stamps",[]);
+  const k=todayKey();
+  if(!st.includes(k)){st.push(k);save("dekita_stamps",st);}
+}
+function renderStamp(){
+  const st=load("dekita_stamps",[]);
+  const now=new Date();
+  const y=now.getFullYear(),mo=now.getMonth();
+  document.getElementById("calHead").textContent=y+"ねん "+(mo+1)+"がつ";
+  const first=new Date(y,mo,1).getDay();
+  const days=new Date(y,mo+1,0).getDate();
+  const dows=["にち","げつ","か","すい","もく","きん","ど"];
+  const g=document.getElementById("calGrid");
+  g.innerHTML="";
+  dows.forEach(d=>{const e=document.createElement("div");e.className="dow";e.textContent=d;g.appendChild(e);});
+  for(let i=0;i<first;i++){const e=document.createElement("div");e.className="cell";g.appendChild(e);}
+  for(let d=1;d<=days;d++){
+    const e=document.createElement("div");e.className="cell";
+    const key=y+"-"+(mo+1)+"-"+d;
+    e.textContent=d;
+    if(key===todayKey())e.classList.add("today");
+    if(st.includes(key)){const s=document.createElement("span");s.className="stamp";s.textContent="💮";e.appendChild(s);}
+    g.appendChild(e);
+  }
+  document.getElementById("streak").textContent="🔥 れんぞく "+streak(st)+" にち！";
+}
+function streak(st){
+  let n=0;const d=new Date();
+  for(;;){
+    const k=d.getFullYear()+"-"+(d.getMonth()+1)+"-"+d.getDate();
+    if(st.includes(k)){n++;d.setDate(d.getDate()-1);}else break;
+  }
+  return n;
+}
+
+/* ========== ガチャ ========== */
+const RARE=["uni","ryu","dino"];
+const GACHA_CHARS=[
+  {id:"inu",em:"🐶",nm:"わんちゃん"},{id:"neko",em:"🐱",nm:"ねこちゃん"},
+  {id:"usagi",em:"🐰",nm:"うさぎ"},{id:"kuma",em:"🐻",nm:"くまさん"},
+  {id:"panda",em:"🐼",nm:"パンダ"},{id:"lion",em:"🦁",nm:"ライオン"},
+  {id:"kaeru",em:"🐸",nm:"かえるさん"},{id:"pen",em:"🐧",nm:"ペンギン"},
+  {id:"hiyo",em:"🐥",nm:"ひよこ"},{id:"tako",em:"🐙",nm:"たこさん"},
+  {id:"robo",em:"🤖",nm:"ロボット"},{id:"choo",em:"🦋",nm:"ちょうちょ"},
+  {id:"hachi",em:"🐝",nm:"はちさん"},{id:"fukurou",em:"🦉",nm:"ふくろう"},
+  {id:"kani",em:"🦀",nm:"かにさん"},
+  {id:"uni",em:"🦄",nm:"ユニコーン"},{id:"ryu",em:"🐉",nm:"ドラゴン"},
+  {id:"dino",em:"🦖",nm:"きょうりゅう"}
+];
+const GACHA_EVENTS=[
+  {em:"🎈",nm:"ふうせん わっしょい！",say:"ふうせん わっしょーい！"},
+  {em:"🎆",nm:"はなび どーん！",say:"はなび どーん！"},
+  {em:"💃",nm:"ダンスタイム！",say:"おどろう！ダンスタイム！"},
+  {em:"🤸",nm:"ぴょんぴょん 5かい！",say:"ぴょんぴょん 5かい とんでみよう！"},
+  {em:"🤗",nm:"だれかに ぎゅー！",say:"おうちのひとに ぎゅー してこよう！"},
+  {em:"😝",nm:"へんなかお たいけつ！",say:"いちばん へんなかお してみよう！"},
+  {em:"👏",nm:"はくしゅ 10かい！",say:"ぱちぱち 10かい はくしゅ！"},
+  {em:"🦘",nm:"カンガルー ジャンプ！",say:"カンガルーみたいに ジャンプ！"},
+  {em:"🐢",nm:"かめさん あるき！",say:"のろのろ かめさん あるき！"},
+  {em:"🎵",nm:"おうた うたおう！",say:"すきな おうたを うたおう！"}
+];
+
+function awardCoin(){
+  const aw=load("dekita_awarded",{});
+  const key=todayKey()+"|"+period;
+  if(aw[key])return false;
+  // 先にコインを付与し、その後フラグを立てる（保存失敗時は「ロスト」より「もう1枚」に倒す）
+  save("dekita_coins",getCoins()+1);
+  aw[key]=true;save("dekita_awarded",aw);
+  return true;
+}
+function renderGacha(){updateCoinDisp();fillDome();renderZukan();}
+function updateCoinDisp(){document.getElementById("coinDisp").textContent="🪙 "+getCoins()+"こ";}
+function fillDome(){
+  const dome=document.getElementById("dome");dome.innerHTML="";
+  const caps=["🔴","🟡","🔵","🟢","🟣","🟠"];
+  for(let i=0;i<24;i++){const s=document.createElement("span");s.textContent=caps[Math.floor(Math.random()*caps.length)];dome.appendChild(s);}
+}
+function renderZukan(){
+  const seen=getZukan();
+  const mons=getMonsters();
+  const g=document.getElementById("zukanGrid");g.innerHTML="";
+  const empty=document.getElementById("zukanEmpty");
+  if(mons.length===0){empty.style.display="block";return;}
+  empty.style.display="none";
+  mons.forEach(m=>{
+    const cell=document.createElement("div");
+    const got=seen.includes(m.id);
+    cell.className="zcell"+(got?"":" locked");
+    if(got){const im=document.createElement("img");im.className="zimg";im.src=m.url;im.alt="";cell.appendChild(im);}
+    else cell.textContent="❓";
+    g.appendChild(cell);
+  });
+}
+function spinGacha(){
+  ac();
+  if(getCoins()<=0){
+    say("コインが ないよ。おしたくを がんばってね！");
+    const d=document.getElementById("coinDisp");d.style.background="#ffd0d0";
+    setTimeout(()=>d.style.background="#fff",600);
+    return;
+  }
+  const m=document.getElementById("machine"),btn=document.getElementById("spinBtn");
+  m.classList.add("spinning");btn.disabled=true;
+  beep(500,0.1);setTimeout(()=>beep(600,0.1),160);setTimeout(()=>beep(720,0.1),320);
+  // コイン消費は結果確定の直前に行う（演出中に閉じてもコインだけ消えない）
+  setTimeout(()=>{
+    m.classList.remove("spinning");btn.disabled=false;
+    if(!save("dekita_coins",getCoins()-1)){alert("ほぞんに しっぱいしました。");return;}
+    updateCoinDisp();
+    doReveal();
+  },1100);
+}
+function doReveal(){
+  const mons=getMonsters();
+  const rImg=document.getElementById("rImg"),rBig=document.getElementById("rBig");
+  let name,sayText,isNew=false,useImg=false,imgSrc="";
+  const eventChance=mons.length?0.30:0.35;
+  if(Math.random()<eventChance){
+    const ev=pick(GACHA_EVENTS);rBig.textContent=ev.em;name=ev.nm;sayText=ev.say;
+  }else if(mons.length){
+    const m=pick(mons);useImg=true;imgSrc=m.url;name=m.name;sayText=name+"が でた！";
+    const z=getZukan();
+    if(!z.includes(m.id)){z.push(m.id);if(save("dekita_zukan",z))isNew=true;}
+  }else{
+    const rares=GACHA_CHARS.filter(c=>RARE.includes(c.id));
+    const commons=GACHA_CHARS.filter(c=>!RARE.includes(c.id));
+    const ch=(Math.random()<0.15)?pick(rares):pick(commons);
+    rBig.textContent=ch.em;name=ch.nm;sayText=name+"を ゲット！";
+  }
+  if(useImg)rImg.src=imgSrc;
+  rImg.classList.toggle("show",useImg);
+  rBig.style.display=useImg?"none":"block";
+  document.getElementById("rName").textContent=name;
+  document.getElementById("rNew").classList.toggle("show2",isNew);
+  document.getElementById("gachaReveal").classList.add("show");
+  confettiBurst();fanfare();
+  say(sayText+(isNew?" あたらしい モンスター！":""));
+  renderZukan();
+}
+
+/* ========== モンスターづくり ========== */
+const MON_PARTS=["👀","😈","👹","👺","🦷","🐽","👃","🦄","🌟","⚡","🍄","🐙","👾","🤪","👁️","🦖","🐲","🔥","💢","🌈","🍭","🐛","🦂","🌀","💜"];
+const MON_TINTS=["#ff5a5a","#5bc8ff","#4cd97b","#c08bff","#ffd23f","#ff7eb6","#ff9f43"];
+const NAME_A=["ガオ","モジャ","ピカ","ニョロ","ブヨ","ガブ","ピヨ","ズン","モコ","ベロ","グニャ","パオ","ドロ","ニャ","ボヨ","ゲジ"];
+const NAME_B=["ザウルス","ゴン","ピー","モン","ラー","チュウ","ボーン","タン","プス","リン","ドン","ペロ","マル"];
+let makeBaseImg=null, makeDeco=null, loadSeq=0;
+
+document.getElementById("photoInput").addEventListener("change",function(e){
+  const f=e.target.files&&e.target.files[0];
+  if(f)loadPhoto(f);
+});
+function loadPhoto(file){
+  if(!file.type||file.type.indexOf("image/")!==0){alert("がぞうファイルを えらんでね。");return;}
+  const seq=++loadSeq;                                // 連打・読込中の差し替え対策（後勝ち防止）
+  // 元画像を300px正方形に縮小して makeBaseImg にする
+  const finish=(src,cleanup)=>{
+    if(seq!==loadSeq){if(cleanup)cleanup();return;}   // 新しい読込が始まっていたら破棄
+    const c=document.createElement("canvas");c.width=300;c.height=300;
+    const x=c.getContext("2d");
+    const w=src.width,h=src.height,s=Math.min(w,h);
+    x.drawImage(src,(w-s)/2,(h-s)/2,s,s,0,0,300,300);
+    if(cleanup)cleanup();
+    const base=new Image();
+    base.onload=()=>{if(seq===loadSeq){makeBaseImg=base;rollMonster();document.getElementById("makeStage").style.display="flex";}};
+    base.src=c.toDataURL("image/jpeg",0.85);
+  };
+  const fail=()=>{if(seq===loadSeq)alert("しゃしんを よみこめませんでした。べつの しゃしんで ためしてね。");};
+  // createImageBitmap なら EXIF の向きを正しく反映でき、メモリにも優しい
+  if(window.createImageBitmap){
+    createImageBitmap(file,{imageOrientation:"from-image"})
+      .then(bmp=>finish(bmp,()=>bmp.close&&bmp.close()))
+      .catch(()=>loadPhotoFallback(file,finish,fail));
+  }else{
+    loadPhotoFallback(file,finish,fail);
+  }
+}
+function loadPhotoFallback(file,finish,fail){
+  const url=URL.createObjectURL(file);
+  const img=new Image();
+  img.onload=()=>finish(img,()=>URL.revokeObjectURL(url));
+  img.onerror=()=>{URL.revokeObjectURL(url);fail();};
+  img.src=url;
+}
+function rollDeco(){
+  const n=2+Math.floor(Math.random()*3);             // 飾り2〜4個
+  const parts=[];
+  for(let i=0;i<n;i++){
+    parts.push({em:pick(MON_PARTS),x:0.15+Math.random()*0.7,y:0.12+Math.random()*0.76,
+      r:(Math.random()-0.5)*1.2,size:50+Math.random()*60});
+  }
+  return {tint:pick(MON_TINTS),parts};
+}
+function genMonName(){
+  let nm=pick(NAME_A)+pick(NAME_B);
+  if(Math.random()<0.4)nm=pick(NAME_A)+nm;
+  return nm.slice(0,12);
+}
+function rollMonster(){
+  if(!makeBaseImg)return;
+  makeDeco=rollDeco();
+  document.getElementById("monName").value=genMonName();
+  drawMonster();
+  beep(780,0.05);
+}
+function drawMonster(){
+  const c=document.getElementById("monCanvas");const x=c.getContext("2d");
+  x.clearRect(0,0,300,300);
+  x.drawImage(makeBaseImg,0,0,300,300);
+  x.globalAlpha=0.18;x.fillStyle=makeDeco.tint;x.fillRect(0,0,300,300);x.globalAlpha=1;
+  makeDeco.parts.forEach(p=>{
+    x.save();
+    x.translate(p.x*300,p.y*300);x.rotate(p.r);
+    x.font=p.size+"px serif";x.textAlign="center";x.textBaseline="middle";
+    x.fillText(p.em,0,0);
+    x.restore();
+  });
+}
+let saving=false;
+async function saveMonster(){
+  if(!makeBaseImg||saving)return;
+  if(monstersReady)await monstersReady;
+  if(!DB){alert("いま じゅんびちゅうです。すこし まってね。");return;}
+  if(getMonsters().length>=MAX_MONSTERS){alert("モンスターが いっぱいです（"+MAX_MONSTERS+"たいまで）。すこし けしてね。");return;}
+  const name=(document.getElementById("monName").value||genMonName()).slice(0,12);
+  const id="m"+Date.now()+Math.floor(Math.random()*1000);
+  saving=true;
+  document.getElementById("monCanvas").toBlob(async(blob)=>{
+    try{
+      if(!blob){alert("ほぞんに しっぱいしました。");return;}
+      const ok=await idbPut({id:id,name:name,blob:blob});
+      if(!ok){alert("ほぞんに しっぱいしました。すこし けしてね。");return;}
+      MONS.push({id:id,name:name,url:URL.createObjectURL(blob)});
+      makeBaseImg=null;
+      document.getElementById("makeStage").style.display="none";
+      document.getElementById("photoInput").value="";
+      renderMonList();
+      fanfare();say(name+"が ガチャに はいったよ！");
+    }finally{saving=false;}
+  },"image/jpeg",0.8);
+}
+function renderMake(){
+  document.getElementById("makeStage").style.display=makeBaseImg?"flex":"none";
+  renderMonList();
+}
+function renderMonList(){
+  const mons=getMonsters();
+  const g=document.getElementById("monListGrid");g.innerHTML="";
+  mons.forEach(m=>{
+    const item=document.createElement("div");item.className="mon-item";
+    const im=document.createElement("img");im.src=m.url;im.alt="";
+    const nm=document.createElement("div");nm.className="mn";nm.textContent=m.name;
+    const del=document.createElement("button");del.className="mdel";del.textContent="×";
+    del.onclick=()=>{if(confirm(m.name+"を けしますか？"))deleteMonster(m.id);};
+    item.append(del,im,nm);
+    g.appendChild(item);
+  });
+}
+async function deleteMonster(id){
+  if(monstersReady)await monstersReady;
+  if(!(await idbDel(id))){alert("けすのに しっぱいしました。");return;}
+  const gone=MONS.find(m=>m.id===id);
+  if(gone){try{URL.revokeObjectURL(gone.url);}catch(e){}}
+  MONS=MONS.filter(m=>m.id!==id);
+  save("dekita_zukan",getZukan().filter(x=>x!==id));
+  renderMonList();
+}
+
+/* ========== 親設定（長押しで開く / ⚙でも開く） ========== */
+let pPeriod="morning";
+function openParent(){pPeriod=period;parentPeriod(pPeriod);document.getElementById("parent").classList.add("show");}
+function closeParent(){document.getElementById("parent").classList.remove("show");save("dekita_items",items);renderCards();}
+function parentPeriod(p){
+  pPeriod=p;
+  document.getElementById("pseg-morning").classList.toggle("on",p==="morning");
+  document.getElementById("pseg-night").classList.toggle("on",p==="night");
+  renderEdit();
+}
+function renderEdit(){
+  const list=items[pPeriod];
+  const wrap=document.getElementById("editList");
+  wrap.innerHTML="";
+  list.forEach((it,i)=>{
+    const row=document.createElement("div");row.className="edit-row";
+    const emo=document.createElement("input");emo.className="emo";emo.maxLength=2;emo.value=it.em;
+    const lbl=document.createElement("input");lbl.className="lbl";lbl.maxLength=8;lbl.value=it.lb;
+    const del=document.createElement("button");del.className="del";del.textContent="×";
+    emo.oninput=()=>{it.em=emo.value;};
+    lbl.oninput=()=>{it.lb=lbl.value;};
+    del.onclick=()=>{remapDoneOnDelete(pPeriod,i);list.splice(i,1);renderEdit();};
+    row.append(emo,lbl,del);
+    wrap.appendChild(row);
+  });
+}
+function addItem(){items[pPeriod].push({em:"⭐",lb:"あたらしい"});renderEdit();}
+/* 項目を削除したら、保存済みの done インデックスをずらして整合させる */
+function remapDoneOnDelete(p,i){
+  const all=load("dekita_done",{});
+  Object.keys(all).forEach(k=>{
+    if(Array.isArray(all[k][p])){
+      all[k][p]=all[k][p].filter(x=>x!==i).map(x=>x>i?x-1:x);
+    }
+  });
+  save("dekita_done",all);
+}
+
+/* 画面長押しで親設定（子どものいたずら防止に1.2秒長押し） */
+let pressTimer=null;
+document.body.addEventListener("touchstart",e=>{
+  if(e.target.closest("button,input,.card"))return;
+  pressTimer=setTimeout(openParent,1200);
+});
+document.body.addEventListener("touchend",()=>clearTimeout(pressTimer));
+document.body.addEventListener("touchmove",()=>clearTimeout(pressTimer));
+
+/* ========== バックアップ（書き出し / 読み込み） ========== */
+const BK_KEYS=["dekita_items","dekita_coins","dekita_zukan","dekita_stamps","dekita_awarded","dekita_done"];
+async function exportData(){
+  if(monstersReady)await monstersReady;
+  try{
+    const data={app:"dekita",v:1,ts:Date.now(),ls:{},monsters:[]};
+    BK_KEYS.forEach(k=>{const v=LS.getItem(k);if(v!==null)data.ls[k]=v;});
+    const recs=await idbAll();
+    for(const r of (recs||[])){
+      if(r&&r.id&&r.blob){const d=await blobToDataURL(r.blob);if(d)data.monsters.push({id:r.id,name:r.name||"モンスター",img:d});}
+    }
+    const blob=new Blob([JSON.stringify(data)],{type:"application/json"});
+    const url=URL.createObjectURL(blob);
+    const a=document.createElement("a");
+    const dt=new Date();const stamp=dt.getFullYear()+("0"+(dt.getMonth()+1)).slice(-2)+("0"+dt.getDate()).slice(-2);
+    a.href=url;a.download="dekita-backup-"+stamp+".json";
+    document.body.appendChild(a);a.click();a.remove();
+    setTimeout(()=>URL.revokeObjectURL(url),2000);
+    alert("バックアップを 書き出しました。\n（"+data.monsters.length+"たいの モンスターを ふくみます）");
+  }catch(e){alert("書き出しに しっぱいしました。");}
+}
+document.getElementById("importInput").addEventListener("change",function(e){
+  const f=e.target.files&&e.target.files[0];
+  if(f)importData(f);
+  this.value="";
+});
+async function importData(file){
+  if(monstersReady)await monstersReady;
+  if(!DB){alert("いま じゅんびちゅうです。すこし まってね。");return;}
+  if(file.size>40*1024*1024){alert("ファイルが 大きすぎます。");return;}
+  if(!confirm("いまの データに 上書きします。よろしいですか？")){return;}
+  let data=null;
+  try{data=JSON.parse(await file.text());}catch(e){alert("ファイルを よみこめませんでした。");return;}
+  if(!data||data.app!=="dekita"||typeof data.ls!=="object"){alert("これは できたよ！の バックアップでは ないみたい。");return;}
+  // 先に検証＆Blob化（既存データには まだ触らない）
+  const newRecs=[];
+  if(Array.isArray(data.monsters)){
+    for(const m of data.monsters){
+      if(newRecs.length>=MAX_MONSTERS)break;
+      if(m&&typeof m.id==="string"&&typeof m.img==="string"
+        &&/^data:image\/(png|jpeg|jpg|webp);base64,/.test(m.img)&&m.img.length<3*1024*1024){
+        const blob=dataURLtoBlob(m.img);
+        if(blob)newRecs.push({id:m.id,name:(m.name||"モンスター").slice(0,12),blob:blob});
+      }
+    }
+  }
+  try{
+    // localStorage 復元（既知キーのみ・JSONとして妥当な文字列のみ）
+    BK_KEYS.forEach(k=>{if(typeof data.ls[k]==="string"){try{JSON.parse(data.ls[k]);LS.setItem(k,data.ls[k]);}catch(_){}}});
+    // IDB入れ替え（検証済みのみ反映）
+    const cur=await idbAll();
+    if(cur){for(const r of cur){await idbDel(r.id);}}
+    for(const r of newRecs){await idbPut(r);}
+    rebuildMonsCache((await idbAll())||[]);
+    // メモリ上の設定も読み直し
+    items=load("dekita_items",DEFAULTS);
+    if(!items||typeof items!=="object")items=JSON.parse(JSON.stringify(DEFAULTS));
+    ["morning","night"].forEach(p=>{if(!Array.isArray(items[p]))items[p]=DEFAULTS[p].slice();});
+    renderMonList();renderCards();
+    alert("読み込みました！（モンスター "+newRecs.length+"たい）");
+  }catch(e){alert("読み込みに しっぱいしました。");}
+}
+
+/* ========== PWA: Service Worker 登録と更新 ========== */
+let swReg=null;
+function applyUpdate(){
+  document.getElementById("updateBar").classList.remove("show");
+  if(swReg&&swReg.waiting){swReg.waiting.postMessage({type:"SKIP_WAITING"});}
+  else{location.reload();}
+}
+if("serviceWorker" in navigator){
+  const hadController=!!navigator.serviceWorker.controller;   // 初回有効化では reload しない
+  window.addEventListener("load",()=>{
+    navigator.serviceWorker.register("sw.js").then(reg=>{
+      swReg=reg;
+      if(reg.waiting&&navigator.serviceWorker.controller)document.getElementById("updateBar").classList.add("show");
+      reg.addEventListener("updatefound",()=>{
+        const sw=reg.installing;
+        if(!sw)return;
+        sw.addEventListener("statechange",()=>{
+          if(sw.state==="installed"&&navigator.serviceWorker.controller){
+            document.getElementById("updateBar").classList.add("show");
+          }
+        });
+      });
+    }).catch(()=>{});
+    let reloaded=false;
+    navigator.serviceWorker.addEventListener("controllerchange",()=>{
+      if(!hadController||reloaded)return;   // 初回インストール時は再読み込みしない
+      reloaded=true;location.reload();
+    });
+  });
+}
+
+/* 初期表示 */
+renderTimer();
+monstersReady=initMonsters();
+</script>
+</body>
+</html>
